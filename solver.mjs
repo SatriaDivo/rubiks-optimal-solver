@@ -182,14 +182,16 @@ export function initTables() {
       }
     }
   }
+  const Ttw = T.twist;
   for (const d of [7, 8]) {
+    const nd = d + 1;
     for (let cid = 0; cid < numCls; cid++) {
       const cB = cid * 18, base = cid * 2187;
       for (let tw = 0; tw < 2187; tw++) if (fst[base + tw] === d) {
         const tB = tw * 18;
         for (let m = 0; m < 18; m++) {
-          const nc = fsMoveClass[cB + m], ns = fsMoveSym[cB + m], nt = twistConj[T.twist[tB + m] * 16 + ns], ni = nc * 2187 + nt;
-          if (fst[ni] === 255) { fst[ni] = d + 1; const sm = stabMask[nc]; if (sm !== 1) for (let s = 1; s < 16; s++) if (sm & (1 << s)) { const ni2 = nc * 2187 + twistConj[nt * 16 + s]; if (fst[ni2] === 255) fst[ni2] = d + 1; } }
+          const nc = fsMoveClass[cB + m], ns = fsMoveSym[cB + m], nt = twistConj[Ttw[tB + m] * 16 + ns], ni = nc * 2187 + nt;
+          if (fst[ni] === 255) { fst[ni] = nd; const sm = stabMask[nc]; if (sm !== 1) for (let s = 1; s < 16; s++) if (sm & (1 << s)) { const ni2 = nc * 2187 + twistConj[nt * 16 + s]; if (fst[ni2] === 255) fst[ni2] = nd; } }
         }
       }
     }
@@ -291,7 +293,7 @@ export function solveOne(s0, totalBudget) {
     if (bestLen === 17 && d1 >= 13) break;
     const useMitm = d1 >= 12;
     const targetDepth = useMitm ? d1 - G1_D : d1;
-    for (let vi = 0; vi < V.length && d1 < bestLen && !stop && !(bestLen <= 17 && d1 >= 13); vi++) {
+    for (let vi = 0; vi < V.length && d1 < bestLen && !stop; vi++) {
       const v0 = V[vi];
       if (v0.h0 > d1) continue;
       function phase2(depth, togo, ud, uf, fr, p, last) {
@@ -358,7 +360,7 @@ export function solveOne(s0, totalBudget) {
               if (depth > 0) { const mf = (m0 / 3) | 0; if (mf === last || mf === last - 3) continue; }
               for (let j = 0; j < G1_D; j++) { path[depth + j] = mv % 18; mv = (mv / 18) | 0; }
               startPhase2(d1);
-              if (stop || d1 >= bestLen || (bestLen <= 17 && d1 >= 13)) return;
+              if (stop || d1 >= bestLen) return;
             }
           }
           return;
@@ -372,7 +374,7 @@ export function solveOne(s0, totalBudget) {
           if (lim < 10 && fst[cid2 * 2187 + tw2] > lim) continue;
           path[depth] = m;
           phase1Mitm(depth + 1, tgo, cid2, tw2, symMul[ns][sym], (m / 3) | 0, T.flip[f * 18 + m], T.twist[t * 18 + m], T.sliceMove[sl * 18 + m]);
-          if (stop || d1 >= bestLen || (bestLen <= 17 && d1 >= 13)) return;
+          if (stop || d1 >= bestLen) return;
         }
       }
       const oldBudget = budget;
